@@ -23,7 +23,8 @@ import {
 import { ALBUM_IMAGES } from '../data';
 import Countdown from './Countdown';
 import GiftPanel from './GiftPanel';
-import { optimizedImage, responsiveImage } from '../imageUtils';
+import StoryAlbum from './StoryAlbum';
+import { albumImageSources, LIGHTBOX_IMAGE_SIZES } from '../imageUtils';
 import { Guest } from '../types';
 import { WEDDING_CONFIG } from '../config';
 import { useWishLikes } from '../useWishLikes';
@@ -59,6 +60,8 @@ export default function InvitationView({
       : WEDDING_CONFIG.guestSchedules.groom;
   // Lightbox Modal States for Photo Album
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const lightboxTrigger = useRef<HTMLElement | null>(null);
+  const swipeStart = useRef<{ id: number; x: number; y: number } | null>(null);
 
   // Blessing Wall Form States
   const [blessingName, setBlessingName] = useState(
@@ -127,8 +130,10 @@ export default function InvitationView({
     };
     window.addEventListener('keydown', onKey);
     return () => {
+      swipeStart.current = null;
       document.body.style.overflow = previous;
       window.removeEventListener('keydown', onKey);
+      lightboxTrigger.current?.focus({ preventScroll: true });
     };
   }, [lightboxIndex !== null]);
 
@@ -161,15 +166,22 @@ export default function InvitationView({
 
   useEffect(() => {
     if (lightboxIndex === null) return;
-    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
-      return;
+    const connection = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }
+    ).connection;
+    if (connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType || '')) return;
     const neighbours = [-1, 1].map((offset) => {
       const image = new Image();
       image.decoding = 'async';
-      image.src = optimizedImage(
-        ALBUM_IMAGES[(lightboxIndex + offset + ALBUM_IMAGES.length) % ALBUM_IMAGES.length].url,
-        1920,
+      image.fetchPriority = 'low';
+      const source = albumImageSources(
+        ALBUM_IMAGES[(lightboxIndex + offset + ALBUM_IMAGES.length) % ALBUM_IMAGES.length],
       );
+      image.sizes = LIGHTBOX_IMAGE_SIZES;
+      image.srcset = source.srcSet || '';
+      image.src = source.src;
       return image;
     });
     return () => {
@@ -181,13 +193,37 @@ export default function InvitationView({
 
   // Lightbox handlers
   const handleNextImage = () => {
-    if (lightboxIndex === null) return;
-    setLightboxIndex((lightboxIndex + 1) % ALBUM_IMAGES.length);
+    setLightboxIndex((index) => (index === null ? null : (index + 1) % ALBUM_IMAGES.length));
   };
 
   const handlePrevImage = () => {
-    if (lightboxIndex === null) return;
-    setLightboxIndex((lightboxIndex - 1 + ALBUM_IMAGES.length) % ALBUM_IMAGES.length);
+    setLightboxIndex((index) =>
+      index === null ? null : (index - 1 + ALBUM_IMAGES.length) % ALBUM_IMAGES.length,
+    );
+  };
+
+  const handleSwipeStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    // Leave multi-finger gestures and panning a zoomed page to the browser.
+    if (event.touches.length !== 1 || (window.visualViewport?.scale ?? 1) > 1.01) {
+      swipeStart.current = null;
+      return;
+    }
+    const touch = event.touches[0];
+    swipeStart.current = { id: touch.identifier, x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleSwipeEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start || event.touches.length || (window.visualViewport?.scale ?? 1) > 1.01) return;
+    const touch = Array.from(event.changedTouches).find((touch) => touch.identifier === start.id);
+    if (!touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    // A tap, a short movement or a vertical gesture must not turn the page.
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
+    if (dx < 0) handleNextImage();
+    else handlePrevImage();
   };
 
   return (
@@ -281,79 +317,13 @@ export default function InvitationView({
       <section id="wedding-details" className="w-full scroll-mt-16">
         {detailsContent}
       </section>
-      <section className="wedding-portrait wedding-reveal" aria-label={copy.memoryTitle}>
-        <p className="wedding-eyebrow text-center mb-8">
-          {WEDDING_CONFIG.copy.experience.portraitEyebrow}
-        </p>
-        <figure>
-          <img
-            src={optimizedImage(WEDDING_CONFIG.images.invitationPortrait, 960)}
-            srcSet={responsiveImage(WEDDING_CONFIG.images.invitationPortrait)}
-            sizes="(max-width: 960px) calc(100vw - 48px), 912px"
-            alt={copy.altHero}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover"
-          />
-          <figcaption className="font-serif italic text-secondary text-center text-xl sm:text-2xl px-6 mt-8 leading-relaxed">
-            {copy.loveQuote}
-          </figcaption>
-        </figure>
-      </section>
-      {/* Wedding Portrait Grid (Slide Trình Chiếu) */}
-      <section
-        id="wedding-album"
-        className="wedding-reveal w-full max-w-[1140px] px-6 py-12 text-center"
-      >
-        <span className="font-sans font-bold text-[10px] text-primary tracking-[0.3em] block mb-4 uppercase">
-          {copy.albumEyebrow}
-        </span>
-        <h3 className="font-serif text-3xl md:text-4xl text-on-surface font-semibold mb-4 text-center">
-          {copy.albumTitle}
-        </h3>
-        <p className="font-sans text-xs text-secondary mb-12 max-w-md mx-auto leading-relaxed">
-          {copy.albumDescription}
-        </p>
-
-        {/* Masonry Grid */}
-        <div className="editorial-album">
-          {ALBUM_IMAGES.map((img, idx) => (
-            <motion.button
-              type="button"
-              aria-label={`${copy.viewPortrait}: ${img.caption}`}
-              key={img.id}
-              whileHover={{ scale: 1.02 }}
-              transition={{ duration: 0.3 }}
-              className="album-image relative overflow-hidden group cursor-pointer bg-surface-container-low"
-              onClick={() => setLightboxIndex(idx)}
-            >
-              <img
-                src={optimizedImage(img.url, 640)}
-                srcSet={responsiveImage(img.url)}
-                sizes={
-                  idx % 5 === 0
-                    ? '(max-width: 1140px) calc(100vw - 48px), 1092px'
-                    : '(max-width: 1140px) calc((100vw - 80px) / 2), 530px'
-                }
-                decoding="async"
-                alt={img.caption}
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                loading="lazy"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-350 flex flex-col justify-end p-4 md:p-6 text-left" />
-              <div className="absolute bottom-0 left-0 right-0 p-4 transform translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-350 text-left">
-                <span className="font-sans text-[10px] font-bold text-primary-container uppercase tracking-widest block mb-1">
-                  {copy.viewPortrait}
-                </span>
-                <p className="font-serif text-sm text-white font-medium leading-tight">
-                  {img.caption}
-                </p>
-              </div>
-            </motion.button>
-          ))}
-        </div>
-      </section>
+      <StoryAlbum
+        onOpenImage={(index) => {
+          lightboxTrigger.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          setLightboxIndex(index);
+        }}
+      />
 
       <section id="wedding-rsvp" className="w-full scroll-mt-16 wedding-rsvp-section">
         {rsvpContent}
@@ -397,7 +367,20 @@ export default function InvitationView({
             </button>
 
             {/* Image Canvas Frame */}
-            <div className="flex-grow flex items-center justify-center p-4">
+            <div
+              className="protected-photo flex-grow flex items-center justify-center p-4"
+              onContextMenu={(event) => event.preventDefault()}
+              onDragStart={(event) => event.preventDefault()}
+              style={{ touchAction: 'pan-y pinch-zoom' }}
+              onTouchStart={handleSwipeStart}
+              onTouchMove={(event) => {
+                if (event.touches.length !== 1) swipeStart.current = null;
+              }}
+              onTouchEnd={handleSwipeEnd}
+              onTouchCancel={() => {
+                swipeStart.current = null;
+              }}
+            >
               <motion.div
                 key={lightboxIndex}
                 initial={{ opacity: 0, scale: 0.95 }}
@@ -407,10 +390,12 @@ export default function InvitationView({
                 className="max-w-4xl max-h-[75vh] md:max-h-[80vh] relative"
               >
                 <img
-                  src={optimizedImage(ALBUM_IMAGES[lightboxIndex].url, 1920)}
+                  {...albumImageSources(ALBUM_IMAGES[lightboxIndex])}
+                  sizes={LIGHTBOX_IMAGE_SIZES}
                   decoding="async"
+                  draggable={false}
                   alt={ALBUM_IMAGES[lightboxIndex].caption}
-                  className="rounded-lg shadow-2xl max-w-full max-h-[75vh] md:max-h-[80vh] object-contain mx-auto border border-white/10"
+                  className="rounded-lg shadow-2xl w-auto h-auto max-w-full max-h-[75vh] md:max-h-[80vh] object-contain mx-auto border border-white/10"
                   referrerPolicy="no-referrer"
                 />
               </motion.div>
@@ -421,6 +406,7 @@ export default function InvitationView({
               <span className="font-mono text-xs text-secondary">
                 {lightboxIndex + 1} / {ALBUM_IMAGES.length}
               </span>
+              <p className="md:hidden text-sm text-white/70">{copy.swipeHint}</p>
               <p className="font-serif text-lg md:text-xl text-neutral-100 italic">
                 "{ALBUM_IMAGES[lightboxIndex].caption}"
               </p>

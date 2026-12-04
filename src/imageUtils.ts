@@ -11,3 +11,19 @@ export function responsiveImage(src: string, widths = [400, 640, 960, 1440]): st
   if (optimizedImage(src, 400) === src) return undefined;
   return widths.map((width) => `${optimizedImage(src, width)} ${width}w`).join(', ');
 }
+
+// Match descriptors to real widths: c_limit never enlarges the original image.
+export function albumImageSources(image: { url: string; width: number; height: number }) {
+  const widths = [...[400, 640, 960, 1440].filter((width) => width < image.width), image.width];
+  return {
+    src: optimizedImage(image.url, Math.min(960, image.width)),
+    srcSet: responsiveImage(image.url, widths),
+    width: image.width,
+    height: image.height,
+  };
+}
+
+export const ALBUM_COVER_SIZES =
+  '(max-width: 700px) calc(100vw - 40px), (max-width: 780px) calc(100vw - 80px), 700px';
+
+export const LIGHTBOX_IMAGE_SIZES = '(max-width: 767px) calc(100vw - 32px), 896px';

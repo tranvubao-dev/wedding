@@ -33,6 +33,9 @@ const readThemeColor = (key: string, fallback: string) => {
 
 type ActiveTab = 'INVITATION' | 'DETAILS' | 'RSVP' | 'ADMIN';
 
+const ADMIN_ENTRY_CLICKS = 4;
+const ADMIN_ENTRY_MAX_GAP_MS = 1000;
+
 const normalizeGuestGroup = (group: string, relation: Guest['relation'] = 'NONE') => {
   const groupCopy = WEDDING_CONFIG.copy.adminView;
   const [groomGroup, brideGroup] = groupCopy.groupOptions;
@@ -74,6 +77,38 @@ export default function App() {
   const [adminEmail, setAdminEmail] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
   const [dataError, setDataError] = useState('');
+  const adminEntryButton = useRef<HTMLButtonElement | null>(null);
+  const adminEntrySequence = useRef({ count: 0, lastClick: 0 });
+
+  useEffect(() => {
+    const resetSequence = () => {
+      adminEntrySequence.current = { count: 0, lastClick: 0 };
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (!(event.target instanceof Node) || !adminEntryButton.current?.contains(event.target)) {
+        resetSequence();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('visibilitychange', resetSequence);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('visibilitychange', resetSequence);
+    };
+  }, []);
+
+  const handleHiddenAdminEntry = () => {
+    const now = performance.now();
+    const previous = adminEntrySequence.current;
+    const count = now - previous.lastClick <= ADMIN_ENTRY_MAX_GAP_MS ? previous.count + 1 : 1;
+    adminEntrySequence.current = { count, lastClick: now };
+    if (count < ADMIN_ENTRY_CLICKS) return;
+
+    adminEntrySequence.current = { count: 0, lastClick: 0 };
+    setPasscodeInput('');
+    setPasscodeError('');
+    setShowPasscodeModal(true);
+  };
 
   // Dynamic App Theme States
   const [themeTone, setThemeTone] = useState(() => {
@@ -561,12 +596,15 @@ export default function App() {
                 </div>
               ) : (
                 <button
-                  onClick={() => {
-                    setShowPasscodeModal(true);
-                    setPasscodeInput('');
-                    setPasscodeError('');
+                  ref={adminEntryButton}
+                  onClick={handleHiddenAdminEntry}
+                  onBlur={() => {
+                    adminEntrySequence.current = { count: 0, lastClick: 0 };
                   }}
-                  // Vùng bấm trong suốt: mở đăng nhập admin, không hiển thị icon hay tooltip.
+                  onKeyDown={(event) => {
+                    if (event.repeat) event.preventDefault();
+                  }}
+                  // Vùng bấm ẩn: nhấn nhanh 4 lần để mở đăng nhập, không hiện gợi ý.
                   type="button"
                   className="w-10 h-10 shrink-0 cursor-default border-0 bg-transparent"
                   aria-label={copy.adminLogin.loginTitle}
@@ -590,7 +628,6 @@ export default function App() {
               return;
             }
             if (tab === 'ADMIN' && !isAdmin) {
-              setShowPasscodeModal(true);
               setIsDrawerOpen(false);
               return;
             }

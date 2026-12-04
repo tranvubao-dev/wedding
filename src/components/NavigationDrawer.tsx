@@ -43,7 +43,7 @@ export default function NavigationDrawer({
             animate={{ translateX: 0 }}
             exit={{ translateX: '-100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-            className="fixed inset-y-0 left-0 z-[60] flex flex-col py-8 bg-background h-full w-80 shadow-2xl border-r border-outline-variant/40"
+            className="wedding-drawer fixed inset-y-0 left-0 z-[60] flex flex-col py-8 bg-background h-full w-80 shadow-2xl border-r border-outline-variant/40"
           >
             {/* Header branding block */}
             <div className="px-8 mb-8 flex items-center justify-between">
