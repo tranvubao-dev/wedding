@@ -7,24 +7,22 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
+      artifact_name: ${{ steps.artifact-name.outputs.name }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
@@ -42,14 +40,93 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
-      - name: Disable Jekyll
-        run: touch dist/.nojekyll
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      - name: Verify build output
+        run: |
+          test -s dist/index.html
+          test -d dist/assets
+          touch dist/.nojekyll
+      # A full rerun uploads a new artifact instead of creating duplicate names.
+      - name: Name Pages artifact
+        id: artifact-name
+        run: echo "name=github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
       - name: Upload website
-        uses: actions/upload-pages-artifact@v4
+        id: upload
+        uses: actions/upload-pages-artifact@v5
         with:
+          name: ${{ steps.artifact-name.outputs.name }}
           path: dist
+          retention-days: 7
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url || steps.deployment-final.outputs.page_url }}
+    steps:
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+      - name: Wait for uploaded artifact
+        uses: actions/github-script@v8
+        env:
+          PAGES_ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+          PAGES_ARTIFACT_NAME: ${{ needs.build.outputs.artifact_name }}
+        with:
+          retries: 3
+          script: |
+            const artifactId = Number(process.env.PAGES_ARTIFACT_ID);
+            if (!Number.isSafeInteger(artifactId) || artifactId <= 0) {
+              throw new Error('Upload did not return an artifact ID. Run the full workflow again.');
+            }
+            for (let attempt = 1; attempt <= 6; attempt++) {
+              try {
+                const { data: artifact } = await github.rest.actions.getArtifact({
+                  ...context.repo,
+                  artifact_id: artifactId,
+                });
+                if (artifact.expired || artifact.size_in_bytes === 0) {
+                  throw new Error('Pages artifact is expired or empty. Run the full workflow again.');
+                }
+                if (artifact.name !== process.env.PAGES_ARTIFACT_NAME || artifact.workflow_run?.id !== context.runId) {
+                  throw new Error('Pages artifact does not match this workflow run.');
+                }
+                core.info(`Pages artifact ${artifact.name} is available (${artifact.size_in_bytes} bytes).`);
+                return;
+              } catch (error) {
+                if (error.status !== 404 || attempt === 6) throw error;
+                core.info(`Artifact is not visible yet; retrying (${attempt}/6).`);
+                await new Promise(resolve => setTimeout(resolve, 5000));
+              }
+            }
+      # The deploy action uses a different artifact API. Retry deployment only
+      # when it fails, without uploading another artifact in the same attempt.
       - name: Deploy website
         id: deployment
-        uses: actions/deploy-pages@v4
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
+      - name: Wait before deployment retry
+        if: ${{ !cancelled() && steps.deployment.outcome == 'failure' }}
+        run: sleep 10
+      - name: Retry deployment
+        id: deployment-retry
+        if: ${{ !cancelled() && steps.deployment.outcome == 'failure' }}
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
+      - name: Wait before final deployment attempt
+        if: ${{ !cancelled() && steps.deployment-retry.outcome == 'failure' }}
+        run: sleep 20
+      - name: Final deployment attempt
+        id: deployment-final
+        if: ${{ !cancelled() && steps.deployment-retry.outcome == 'failure' }}
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
