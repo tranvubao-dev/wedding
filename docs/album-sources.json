@@ -1,55 +1,49 @@
 {
-  "description": "Album references selected by the user; displayed images are served from Cloudinary.",
+  "description": "Wedding photos supplied by the couple, listed in the same reading order as the album. Images are served from Cloudinary.",
   "images": [
     {
-      "id": "img1",
-      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796390429/story-01_k4jrer.webp",
-      "originalSource": "https://images.openai.com/static-rsc-4/D7Lb3tYVbo0M0Ken3CcpG3oq0prTw3ePFV6Oqs7dFx3hobd2uL2Bdup-N3epTxPDRpnYK338DKhq8vAC5xm2RHCG6UgHRlwJ9eqSMxt5ZUcjT3CVAcZTUSu-yeNr74y5PoeqY-sn-AFC8_ZhiJn1zYTuiwUJDJgTQP6ONeVAcYg?purpose=inline"
-    },
-    {
       "id": "img2",
-      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796390428/story-02_xqdnli.webp",
-      "originalSource": "https://images.openai.com/static-rsc-4/dQWn_uNSgeqklhYea5o9EjvV13hYUOxTIz44S4ls4SMgRBVUUz5PTJ3dZeEI67ijPD8pUsxf3_gMwZOVNOx-GW9ScdHj1HsjUY1eMRiOskYH17tAfAoQTuVoYykanA-vZ8h1lSkBTHOfHOHuzrn9XHE_L1rPXm0z-6M9ieiBrs4?purpose=inline"
-    },
-    {
-      "id": "img3",
-      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796390429/story-03_njmjz1.webp",
-      "originalSource": "https://images.openai.com/static-rsc-4/gkoWhGJDo4IkT2z7chvWlxoBYzpVJIxHjPafX9pAeLEyWmmnnwpU-naVy5Pr6mHolPNMh_NsohZYpMugwnkA0XzhH1lhgzryrihcBCVwzx96vd5mg3Lv0rAMqpnO6wMBjWwxKC5nspmIsRGoLAeFrXSyf6ku61BXvD1Dz2Nooec?purpose=inline"
+      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796458849/02_cjig2q.jpg"
     },
     {
       "id": "img4",
-      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796390429/story-04_wat8jw.webp",
-      "originalSource": "https://images.openai.com/static-rsc-4/w5oKqA7Z1xJxi7a9GYoEYGN3-NAgy17cWZCdLOX3KkLqDGb03szHLV_U9mxa_Mn3Cb3uISKZh4FNHBntiNOqf5eErSwsdJzjdJkwGabc_psfR-4Ir-Geb04a0AX8qqdHa_pmL3_GQstamRZCeYXUfLx4Ehj1CmNigbTy1uEt0VauuvF41WYzcFjaQn3IK4jt?purpose=inline"
-    },
-    {
-      "id": "img5",
-      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796390429/story-05_leehon.webp",
-      "originalSource": "https://images.openai.com/static-rsc-4/6s5JCBGEaa9ZlxmxODU-I0zHGucJ8VsaAv9-e6bZQeBxNkGog0kJ1OqZJTgHIYPX7NkNnRKbl6e64GnnRmIoeiNPBcVNj_WQnSwCJoq6_SEXT60W_6oyZK2_dZ-YlvF2twTMWrGaPUbq9PEAvD05-5Tn7FKs19nT_F-dBUoyQSDLf95mSYPjY_Bo8SRbpg1b?purpose=inline"
-    },
-    {
-      "id": "img6",
-      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796390429/story-06_ytvwpp.webp",
-      "originalSource": "https://images.openai.com/static-rsc-4/f-G-JRMU8JpLl0QvafUSSfuTDHZwfIH-R9PhXA8Kdg-gW3h6yln8ad5SCPKBqWWrTwW2WHVv-2kFNdtt8TzBniCDIURpTjkR9tF8L5tUkMcx7Ozlz4a_pQv5IHWa32oV1qPNkaiE9NngJDU6NnpoabSld9q1wiahKCsS4-9TNpk?purpose=inline"
-    },
-    {
-      "id": "img7",
-      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796390430/story-07_nnfa33.webp",
-      "originalSource": "https://images.openai.com/static-rsc-4/QzX_LhAJ7pRHLi3LNJ8DGI0BDokq_9WCIy6QcqkhiIcXjVeTnzozXZY4a_Pr42Uzk6GE0SKjQ8-2f2BoVkhWOi7so4ZJ9q93V1-BJVPZ9Xv-gtI-SNiOXVz33cDKJPc1asBJRLocmzhn08DCy8RpeYLUsTB2nj3EJ6WsXmNqBQp7y3Ubk23TOdEoXN4FPD3v?purpose=inline"
-    },
-    {
-      "id": "img8",
-      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796390429/story-08_c0p65b.webp",
-      "originalSource": "https://images.openai.com/static-rsc-4/hImXg2Jd8j8kLmTyuSJVOXzpla2D9mCVLh8kWPqmqJ71BTG6g3nQnqrTSUWNFVJ3rYpzdoo2js3xeie4wCArPYGCoQ3UiCU0DjYn5t5wLyPXReThXIN7512VdDKaUzKF__uhlC2j5CJBIqKJSfZi6830QsJ7q1xs7EpuWvNrW48?purpose=inline"
+      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796458853/04_prb5y5.jpg"
     },
     {
       "id": "img9",
-      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796390430/story-09_bjhsnx.webp",
-      "originalSource": "https://images.openai.com/static-rsc-4/R9Y9cg0YtHZJoh6xqDnnG0kKCvrW2apzWK6xv4jxjUDT7tB29i66iNaf0wm4ICGlN07Q7pia0oILmj0x8ipRERONknZ1W1fAOsNospYJmQexpUIgsMyLg5AM9HkrQfi92iHyiKCV88U15GHlnzqi2rAL_g11HYpusDNbC6zDgPHwl561JMOgDYr7nePO218B?purpose=inline"
+      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796458851/09_brnvy3.jpg"
+    },
+    {
+      "id": "img7",
+      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796458854/07_danxdv.jpg"
+    },
+    {
+      "id": "img8",
+      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796458848/08_evffj5.jpg"
+    },
+    {
+      "id": "img5",
+      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796458853/05_cam0pn.jpg"
     },
     {
       "id": "img10",
-      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796390430/story-10_jinhyl.webp",
-      "originalSource": "https://images.openai.com/static-rsc-4/XAzIc2VWIJ769_A8TX_Edk-jYP64dZxRmegvTWWRmVydAi0qdnFThChNdEMDF4-teiML1U3GYWdLowFDrdPO2kaCfmnMtF5I_hDHYSvdAvHz7wzBNDb1tBUrEIbqnsrBuVy-LhdML8vzqi1p7X77nsOgb2JTiv1Pxd-tnw0HKrs?purpose=inline"
+      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796458848/010_vesdjp.jpg"
+    },
+    {
+      "id": "img3",
+      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796458848/03_poqbw7.jpg"
+    },
+    {
+      "id": "img11",
+      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796458847/011_eq5jzr.jpg"
+    },
+    {
+      "id": "img12",
+      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796458852/012_pborex.jpg"
+    },
+    {
+      "id": "img6",
+      "url": "https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796458850/06_wlnvv6.jpg"
     }
   ]
 }

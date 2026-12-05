@@ -14,7 +14,8 @@ export function responsiveImage(src: string, widths = [400, 640, 960, 1440]): st
 
 // Match descriptors to real widths: c_limit never enlarges the original image.
 export function albumImageSources(image: { url: string; width: number; height: number }) {
-  const widths = [...[400, 640, 960, 1440].filter((width) => width < image.width), image.width];
+  const maxWidth = Math.min(image.width, 1920);
+  const widths = [...[400, 640, 960, 1440].filter((width) => width < maxWidth), maxWidth];
   return {
     src: optimizedImage(image.url, Math.min(960, image.width)),
     srcSet: responsiveImage(image.url, widths),

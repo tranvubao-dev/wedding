@@ -2,23 +2,23 @@ import { ALBUM_IMAGES } from '../data';
 import { WEDDING_CONFIG } from '../config';
 import { albumImageSources, ALBUM_COVER_SIZES } from '../imageUtils';
 
-const wideSizes =
-  '(max-width: 700px) calc(100vw - 40px), (max-width: 1200px) calc(100vw - 80px), 1120px';
+const pairedSizes =
+  '(max-width: 700px) calc((100vw - 52px) / 2), (max-width: 1020px) calc((100vw - 100px) / 2), 460px';
 const chapterSizes: Record<string, readonly string[]> = {
-  beginning: [
-    '(max-width: 700px) calc(100vw - 40px), (max-width: 1020px) calc(100vw - 80px), 940px',
-    '(max-width: 700px) calc((100vw - 52px) / 2), (max-width: 1020px) calc((100vw - 100px) / 2), 460px',
-  ],
+  beginning: [pairedSizes],
   'little-things': [
-    '(max-width: 700px) calc(100vw - 40px), (max-width: 1200px) calc((100vw - 120px) / 2), 540px',
+    '(max-width: 700px) calc((100vw - 52px) / 2), (max-width: 1200px) calc((100vw - 160px) / 4), 260px',
   ],
-  promise: [
-    '(max-width: 700px) calc((100vw - 52px) * 0.6), (max-width: 1200px) calc((100vw - 100px) * 0.6924), 762px',
-    '(max-width: 700px) calc((100vw - 52px) * 0.4), (max-width: 1200px) calc((100vw - 100px) * 0.3077), 339px',
+  promise: [pairedSizes],
+  wedding: [
+    '(max-width: 700px) calc(100vw - 40px), (max-width: 1020px) calc((100vw - 120px) / 2), 450px',
   ],
-  wedding: ['(max-width: 700px) calc(100vw - 40px), (max-width: 800px) calc(100vw - 80px), 720px'],
   home: [
     '(max-width: 700px) calc((100vw - 40px) * 0.85), (max-width: 1200px) calc((100vw - 120px) / 2), 540px',
+  ],
+  forever: [
+    '(max-width: 700px) calc((100vw - 52px) * 0.4445), (max-width: 1200px) calc((100vw - 100px) * 0.4445), 489px',
+    '(max-width: 700px) calc((100vw - 52px) * 0.5556), (max-width: 1200px) calc((100vw - 100px) * 0.5556), 612px',
   ],
 };
 
@@ -28,7 +28,7 @@ interface StoryAlbumProps {
 
 export default function StoryAlbum({ onOpenImage }: StoryAlbumProps) {
   const story = WEDDING_CONFIG.content.albumStory;
-  const photo = (id: string, sizes = wideSizes) => {
+  const photo = (id: string, sizes = pairedSizes) => {
     const index = ALBUM_IMAGES.findIndex((image) => image.id === id);
     const image = ALBUM_IMAGES[index];
     if (!image) return null;
@@ -38,6 +38,7 @@ export default function StoryAlbum({ onOpenImage }: StoryAlbumProps) {
         key={id}
         type="button"
         className="story-photo protected-photo"
+        style={{ aspectRatio: `${image.width} / ${image.height}` }}
         onClick={() => onOpenImage(index)}
         onContextMenu={(event) => event.preventDefault()}
         onDragStart={(event) => event.preventDefault()}
