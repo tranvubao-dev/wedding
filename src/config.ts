@@ -612,7 +612,7 @@ export const WEDDING_CONFIG = {
       },
       {
         id: 'img4',
-        url: 'https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796458853/04_prb5y5.jpg',
+        url: 'https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796482098/IMG_4886_wvld3z.jpg',
         width: 1664,
         height: 2560,
         caption: 'Cùng sánh bước qua phố trong tà áo dài trắng.',
