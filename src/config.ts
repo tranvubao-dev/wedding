@@ -63,7 +63,7 @@ export const WEDDING_CONFIG = {
       'https://lh3.googleusercontent.com/aida-public/AB6AXuCZCAPgrkcckoBn0ZMxlI_BwFvTbQ1fOGiVVhjlyc9pgUJX-N8ZOziPHpHjQibkF_Kbg1RXg_dWBFiO5r_LDb4oKFrJMKEXXPACEocsz7KD8_tTLvV0juhr8EG48C6EGt9jjNkGkf9BznvNdXYW6TMu3Cn4uWDd7emBYa2Uzh1UmuUSKLUMy4jvCKFAi8ZaZLij7Z3UoDmdPju08VYTQ5mTvADAlG-_npDSxbDe2f__COsjGLXdGO_xkNMXrMGIGDwioLGya4Wo4bbT',
     // Ảnh minh họa thiệp ở trang RSVP
     rsvpInvitation:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCmdBs_xCbji6DgBxFvKI7kY1r3f_sezJzSF1mpquWjJYQCgLOFjKwheKP8l877RaFIhkWpzcWZEV99s-yUwlAaS4UALpXiakMkixmAzuxczwF15WmcOyRRNmTv3W1Zmoq9SBW40NsWjJ8cAAfna3SW0VxL_5u8vMXu-B-laOIMmwCF4VxGM2xHRPH-kIf_D6J0b6Wp6SU1X34EOvLW0kNUILiQMsa48kncxLejLnYpmXa82-yKj5Fc_OjG__UOkB0_QX0nY7VpeRCp',
+      'https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796539138/d1962d00-ab52-4e80-ab9f-b2c9222718f4_uyvt2g.png',
     // Ảnh minh họa bàn tiệc ở trang RSVP
     rsvpReception:
       'https://lh3.googleusercontent.com/aida-public/AB6AXuCxtPg_JvmaahWep_lcMyb1nHIokXnxD1vqsNeG_rLQ496DttrrNsDoWofnz-ljP06KZuOOsBnmPOw31owCbH9k4YYGFRZ8_yLgnqflQ8IHOBinWKg5HNBsZAZ6Jb-a3xaKawjATkpc5iKowlyZvmD-6YffhV8rRdnF6IXvac2v8KjGWLGUV1YkBynKOGxdUDWqXYpInIhLeQ5TtOo4eQgs1-MzNs-pWVC_CIYYXZ98NGw1FOidDR6yYEz8d3PIm8fJfjYfz2fMYvL4',
