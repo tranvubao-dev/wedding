@@ -38,7 +38,6 @@ export default function StoryAlbum({ onOpenImage }: StoryAlbumProps) {
         key={id}
         type="button"
         className="story-photo protected-photo"
-        style={{ aspectRatio: `${image.width} / ${image.height}` }}
         onClick={() => onOpenImage(index)}
         onContextMenu={(event) => event.preventDefault()}
         onDragStart={(event) => event.preventDefault()}
