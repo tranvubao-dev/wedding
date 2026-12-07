@@ -39,9 +39,26 @@ export async function loadGuests(admin: boolean): Promise<Guest[]> {
   })) as Guest[];
 }
 
-// Inserts only: matching by name would let strangers overwrite another guest's response.
-export async function submitGuest(guest: Guest) {
-  const { error } = await requireSupabase().rpc('wedding_submit', { payload: guest });
+// A short code identifies the invitation. Never match by name or fall back to an
+// insert when a linked response fails: either would create duplicates or overwrite others.
+export async function submitGuest(
+  guest: Guest,
+  invitationCode: string | null,
+  kind: 'rsvp' | 'blessing',
+) {
+  const client = requireSupabase();
+  if (invitationCode !== null) {
+    if (!/^[A-Za-z0-9_-]{8}$/.test(invitationCode)) throw new Error('Invalid invitation code');
+    const { error } = await client.rpc('wedding_respond_to_invitation', {
+      p_code: invitationCode,
+      p_kind: kind,
+      payload: guest,
+    });
+    if (error) throw error;
+    return;
+  }
+  // Generic/legacy name-only links have no proof of ownership of an existing row.
+  const { error } = await client.rpc('wedding_submit', { payload: guest });
   if (error) throw error;
 }
 

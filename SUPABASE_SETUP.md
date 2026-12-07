@@ -10,7 +10,7 @@ Source đã tích hợp Supabase, nhưng bạn cần tạo dự án và cấu h�
 
 Mở SQL Editor → New query. Sao chép toàn bộ `supabase/schema.sql` trong source, dán vào và nhấn Run.
 
-SQL tạo bảng `wedding_guests`, bảng tài khoản quản trị và các hàm đọc/gửi dữ liệu. Khách không thể đọc RSVP hoặc xóa/sửa dữ liệu. Bức tường công khai chỉ nhận id, tên, lời chúc và ngày gửi.
+SQL tạo bảng `wedding_guests`, bảng tài khoản quản trị và các hàm đọc/gửi dữ liệu. Khách không thể đọc RSVP, xóa khách hoặc sửa bảng trực tiếp. Người giữ link thiệp ngắn có thể gửi/cập nhật phản hồi cho đúng thiệp đó. Bức tường công khai chỉ nhận id, tên, lời chúc và ngày gửi.
 
 ## 3. Tạo tài khoản quản trị
 
@@ -61,7 +61,9 @@ Hai giá trị này được đưa vào website lúc build, không phải lúc m
 
 ## Cách lưu dữ liệu
 
-Mỗi lần gửi tạo một bản ghi độc lập. Website không ghép theo tên vì nhiều khách có thể trùng tên và người lạ không được ghi đè phản hồi của người khác. Thiệp tạo sẵn, RSVP và lời chúc riêng có thể tạo nhiều dòng cùng tên; admin cần kiểm tra các dòng khi tổng hợp số khách. Việc chỉnh sửa RSVP qua link riêng chưa được triển khai.
+Với link `?i=...`, RSVP và lời chúc cập nhật vào cùng khách mời đã tạo. Gửi lại hoặc mở cùng link trên thiết bị khác không tạo thêm dòng. Gửi lời chúc riêng không thay đổi trạng thái/số người tham dự; RSVP bỏ trống lời chúc giữ lại lời chúc đã có. Tên được cập nhật theo nội dung khách nhập, còn nhóm nhà trai/nhà gái và mã thiệp được giữ nguyên.
+
+Link chung và link cũ chỉ có tên (`?to=...`) vẫn tạo phản hồi độc lập vì không có mã để chứng minh phản hồi thuộc thiệp nào. Website không ghép theo tên: nhiều khách có thể trùng tên. Nên dùng Copy Link trong quản trị để gửi mã thiệp ngắn.
 
 Tên và nội dung lời chúc được công khai ngay, có thông báo tại biểu mẫu. Admin có thể xóa bản ghi không phù hợp. Dữ liệu khách/lời chúc mẫu và dữ liệu localStorage cũ không được tự tải lên Supabase. Màu giao diện vẫn lưu cục bộ. Lượt tim lời chúc được lưu chung trên Supabase sau khi áp dụng migration bên dưới.
 
@@ -102,3 +104,13 @@ Khách mở link sẽ nhận tên và nhóm từ Supabase. Chỉ người có m�
 Các link cũ `?to=...&group=...` hoặc `?to=...&g=b` vẫn hoạt động. Link ngắn dùng query `?i=` để hoạt động trên GitHub Pages mà không cần cấu hình chuyển hướng đường dẫn. Không cần subdomain riêng cho từng khách. Tên miền riêng và mã gọn giúp dễ đọc, nhưng không bảo đảm ứng dụng nhắn tin không hiển thị cảnh báo; hãy gửi kèm lời mời và tên của bạn để người nhận nhận biết.
 
 Dự án mới chỉ cần chạy `supabase/schema.sql`, đã bao gồm mã thiệp và lượt tim.
+
+## Sửa RSVP/lời chúc tạo trùng khách từ link thiệp
+
+1. Với database đã có mã thiệp ngắn, mở Supabase → SQL Editor và chạy toàn bộ [20261207_invitation_responses.sql](supabase/migrations/20261207_invitation_responses.sql). Nếu chưa có mã thiệp ngắn, chạy migration ở mục trên trước.
+2. Deploy frontend mới sau khi SQL chạy thành công. Không cần tạo lại các mã thiệp đã gửi.
+3. Mở một link `?i=...`, xác nhận tham dự rồi gửi lời chúc riêng. Trong quản trị phải vẫn chỉ có một dòng cho thiệp này, giữ đúng số người và cùng link ban đầu. Thử lại từ trình duyệt khác với cùng link.
+
+Migration có thể chạy lại, không xóa/gộp dữ liệu hiện có. Nếu chưa cài SQL hoặc mã thiệp đã bị xóa, gửi phản hồi sẽ báo lỗi; ứng dụng không chuyển sang tạo dòng mới.
+
+Các dòng trùng đã phát sinh trước bản sửa cần đối chiếu thủ công trước khi gộp, đặc biệt nếu có RSVP, lời chúc, lượt tim hoặc link đã gửi. Không tự xóa/gộp theo tên vì có thể là hai khách khác nhau. Nên sao lưu dữ liệu trước khi xử lý.

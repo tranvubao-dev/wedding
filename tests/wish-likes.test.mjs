@@ -173,3 +173,147 @@ test('short-link migration is repeatable on the previous database', async () => 
     await db.close();
   }
 });
+
+async function invitationResponsesDatabase(legacy = false) {
+  const db = await database(legacy);
+  await db.exec('reset role');
+  if (legacy) {
+    for (const file of ['20261109_short_invitations.sql', '20261207_invitation_responses.sql']) {
+      const sql = await readFile(
+        new URL(`../supabase/migrations/${file}`, import.meta.url),
+        'utf8',
+      );
+      await db.exec(sql);
+      await db.exec(sql);
+    }
+  }
+  await db.query('insert into public.wedding_invitation_links(guest_id,code) values($1,$2)', [
+    wish,
+    'Ab3xK9pQ',
+  ]);
+  // A second person with the same name must never be matched by accident.
+  await db.query('update public.wedding_guests set name=$1 where id=$2', ['Guest', noWish]);
+  await db.exec('set role anon');
+  return db;
+}
+
+function respond(db, kind, payload, code = 'Ab3xK9pQ') {
+  return db.query('select public.wedding_respond_to_invitation($1,$2,$3::jsonb)', [
+    code,
+    kind,
+    JSON.stringify(payload),
+  ]);
+}
+
+async function privateRows(db) {
+  await db.exec('reset role');
+  try {
+    return (await db.query('select * from public.wedding_guests order by id')).rows;
+  } finally {
+    await db.exec('set role anon');
+  }
+}
+
+for (const legacy of [false, true]) {
+  test(`linked RSVP and wishes reuse one guest and code (${legacy ? 'migrated' : 'fresh'} database)`, async () => {
+    const db = await invitationResponsesDatabase(legacy);
+    try {
+      const original = await privateRows(db);
+      const rsvp = {
+        id: noWish,
+        name: 'Guest',
+        group: 'NHÀ GÁI',
+        rsvpStatus: 'ATTENDING',
+        guestsCount: 3,
+        relation: 'GROOM',
+        blessing: '',
+      };
+      await respond(db, 'rsvp', rsvp);
+      await respond(db, 'rsvp', { ...rsvp, id: first });
+      const message = {
+        id: second,
+        name: 'Guest',
+        blessing: 'Chúc hai bạn hạnh phúc!',
+        rsvpStatus: 'PENDING',
+        guestsCount: 0,
+        relation: 'NONE',
+      };
+      await respond(db, 'blessing', message);
+      await respond(db, 'blessing', message);
+      let rows = await privateRows(db);
+      assert.equal(rows.length, 2);
+      assert.equal(rows[0].id, wish);
+      assert.equal(rows[0].group, 'NHÀ TRAI');
+      assert.equal(rows[0].rsvpStatus, 'ATTENDING');
+      assert.equal(rows[0].guestsCount, 3);
+      assert.equal(rows[0].relation, 'GROOM');
+      assert.equal(rows[0].blessing, message.blessing);
+      assert.deepEqual(rows[1], original[1]);
+      await respond(db, 'rsvp', { ...rsvp, rsvpStatus: 'DECLINED', guestsCount: 0 });
+      rows = await privateRows(db);
+      assert.equal(rows[0].blessing, message.blessing);
+      assert.equal(rows[0].rsvpStatus, 'DECLINED');
+      assert.equal(rows[0].guestsCount, 0);
+      assert.deepEqual(
+        (await db.query('select * from public.wedding_resolve_invitation($1)', ['Ab3xK9pQ'])).rows,
+        [{ name: 'Guest', group: 'NHÀ TRAI' }],
+      );
+    } finally {
+      await db.close();
+    }
+  });
+}
+
+test('a wish does not confirm a pending invitation or change its RSVP; existing hearts survive', async () => {
+  const db = await invitationResponsesDatabase();
+  try {
+    await setLike(db, first, true);
+    await db.exec('reset role');
+    await db.query(
+      `update public.wedding_guests set status='DRAFT', "rsvpStatus"='PENDING', "guestsCount"=1 where id=$1`,
+      [wish],
+    );
+    await db.exec('set role anon');
+    await respond(db, 'blessing', { name: 'Guest', blessing: 'Updated wish' });
+    const rows = await privateRows(db);
+    assert.equal(rows[0].status, 'DRAFT');
+    assert.equal(rows[0].rsvpStatus, 'PENDING');
+    assert.equal(rows[0].guestsCount, 1);
+    assert.equal((await states(db, first))[0].total, 1);
+  } finally {
+    await db.close();
+  }
+});
+
+test('invalid responses cannot insert rows, update guessed IDs or bypass code ownership', async () => {
+  const db = await invitationResponsesDatabase();
+  try {
+    const original = await privateRows(db);
+    const message = { id: wish, name: 'Guest', blessing: 'New wish' };
+    for (const code of [null, '', 'invalid!', 'ZZZZZZZZ']) {
+      await assert.rejects(respond(db, 'blessing', message, code));
+    }
+    await assert.rejects(respond(db, 'unknown', message));
+    await assert.rejects(respond(db, 'blessing', { ...message, blessing: ' ' }));
+    await assert.rejects(respond(db, 'blessing', { ...message, blessing: 'a'.repeat(2001) }));
+    await assert.rejects(respond(db, 'blessing', { ...message, name: '' }));
+    for (const patch of [
+      {},
+      { rsvpStatus: 'ATTENDING', guestsCount: 0 },
+      { rsvpStatus: 'DECLINED', guestsCount: 2 },
+      { rsvpStatus: 'ATTENDING', guestsCount: 21 },
+    ]) {
+      await assert.rejects(respond(db, 'rsvp', { ...message, relation: 'GROOM', ...patch }));
+    }
+    assert.deepEqual(await privateRows(db), original);
+    await assert.rejects(db.query('select * from public.wedding_invitation_links'));
+    await assert.rejects(db.query('select * from public.wedding_guests'));
+    await db.exec('reset role');
+    await db.query('delete from public.wedding_guests where id=$1', [wish]);
+    await db.exec('set role anon');
+    await assert.rejects(respond(db, 'blessing', message));
+    assert.equal((await privateRows(db)).length, 1);
+  } finally {
+    await db.close();
+  }
+});

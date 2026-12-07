@@ -24,6 +24,7 @@ import {
   submitGuest,
   checkAdmin,
   resolveInvitation,
+  ensureInvitationCode,
 } from './supabase';
 
 const readThemeColor = (key: string, fallback: string) => {
@@ -61,6 +62,9 @@ export default function App() {
   const [guests, setGuests] = useState<Guest[]>([]);
   const [currentGuestName, setCurrentGuestName] = useState<string>(copy.common.guest);
   const [currentGuestGroup, setCurrentGuestGroup] = useState('');
+  const [currentInvitationCode, setCurrentInvitationCode] = useState<string | null>(() =>
+    new URLSearchParams(window.location.search).get('i'),
+  );
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [isToastVisible, setIsToastVisible] = useState(false);
@@ -352,24 +356,31 @@ export default function App() {
   };
 
   const handleRsvpComplete = async (data: Partial<Guest>) => {
-    await submitGuest(newResponse(data));
+    await submitGuest(newResponse(data), currentInvitationCode, 'rsvp');
     await refreshGuests();
     triggerToast(copy.toast.rsvpTabReceived.replace('{name}', data.name || ''));
   };
 
   const handleAddQuickBlessing = async (name: string, blessing: string) => {
-    await submitGuest(newResponse({ name, blessing }));
+    await submitGuest(newResponse({ name, blessing }), currentInvitationCode, 'blessing');
     await refreshGuests();
     triggerToast(copy.toast.blessingAdded);
   };
 
   // Trigger previewing a custom invitation for a guest
-  const handlePreviewGuest = (guest: Guest) => {
-    setCurrentGuestName(guest.name);
-    setCurrentGuestGroup(guest.group);
-    setActiveTab('INVITATION');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    triggerToast(copy.toast.previewGuest.replace('{name}', guest.name));
+  const handlePreviewGuest = async (guest: Guest) => {
+    try {
+      // Preview submissions must target this guest, not the URL's previous invitation.
+      const code = await ensureInvitationCode(guest.id);
+      setCurrentInvitationCode(code);
+      setCurrentGuestName(guest.name);
+      setCurrentGuestGroup(guest.group);
+      setActiveTab('INVITATION');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      triggerToast(copy.toast.previewGuest.replace('{name}', guest.name));
+    } catch {
+      triggerToast('Chưa mở được thiệp xem trước. Vui lòng thử lại.');
+    }
   };
 
   const handleNavigateToDetails = () => {
