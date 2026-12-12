@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 
 interface ShareSettings {
   baseUrl: string;
+  facebookAppId?: string;
   previewTitle: string;
   previewDescription: string;
   previewImage: string;
@@ -36,13 +37,23 @@ export function renderShareMetadata(share: ShareSettings): string {
   return [
     `<title>${escape(share.previewTitle)}</title>`,
     meta('name', 'description', share.previewDescription),
+    meta('name', 'robots', 'index, follow, max-image-preview:large'),
+    `<link rel="image_src" href="${escape(image.href)}" />`,
+    `<meta itemprop="name" content="${escape(share.previewTitle)}" />`,
+    `<meta itemprop="description" content="${escape(share.previewDescription)}" />`,
+    `<meta itemprop="image" content="${escape(image.href)}" />`,
     meta('property', 'og:type', 'website'),
     meta('property', 'og:locale', 'vi_VN'),
     meta('property', 'og:site_name', share.previewTitle),
     meta('property', 'og:title', share.previewTitle),
     meta('property', 'og:description', share.previewDescription),
-    // Do not point og:url/canonical at the homepage: preserve each original ?i= invitation link.
+    // All invitations share one public preview object. This metadata does not redirect the browser.
+    meta('property', 'og:url', baseUrl.href),
+    ...(share.facebookAppId?.trim()
+      ? [meta('property', 'fb:app_id', share.facebookAppId.trim())]
+      : []),
     meta('property', 'og:image', image.href),
+    meta('property', 'og:image:url', image.href),
     meta('property', 'og:image:secure_url', image.href),
     meta('property', 'og:image:type', share.previewImageType || 'image/png'),
     meta('property', 'og:image:width', share.previewImageWidth),

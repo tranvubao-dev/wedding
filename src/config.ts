@@ -8,6 +8,7 @@ export const WEDDING_CONFIG = {
   // ===== LIÊN KẾT GỬI KHÁCH =====
   sharing: {
     baseUrl: 'https://bidtech.id.vn/', // Địa chỉ đã deploy; không gửi link localhost
+    facebookAppId: '', // Chỉ điền App ID thật nếu bạn có ứng dụng Meta; không bắt buộc cho ảnh xem trước
     previewTitle: 'Thiệp cưới Vũ Bảo & Quỳnh Như — Trân trọng kính mời',
     previewDescription:
       'Vũ Bảo và Quỳnh Như trân trọng kính mời bạn chung vui ngày hạnh phúc. Mở thiệp để xem lịch lễ, album ảnh và gửi lời chúc đến hai đứa.',

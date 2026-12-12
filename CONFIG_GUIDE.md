@@ -141,7 +141,7 @@ Cấu hình mới nằm trong `sharing` của `src/config.ts`: `previewTitle`, `
 
 Ảnh hiện tại là `public/wedding-share-preview-v2.jpg` (1200×630), kết hợp ảnh DSC03266 của hai bạn, logo NB và tên Vũ Bảo & Quỳnh Như. `previewPhoto` ghi lại URL ảnh gốc; đổi URL này không tự vẽ lại ảnh chia sẻ. Muốn thay ảnh/đổi tên trong ảnh, thay file ảnh và cập nhật `previewImage` nếu đổi tên file. Nên giữ tên file ảnh mới mỗi lần thay để giảm cache ảnh cũ. Giữ `previewImageWidth`/`previewImageHeight` đúng kích thước thật.
 
-Mọi mã thiệp dùng chung ảnh đại diện; tên khách chỉ hiển thị sau khi mở link. Không đặt canonical hoặc `og:url` về trang chủ để tránh làm mất mã `?i=` ở một số ứng dụng.
+Mọi mã thiệp dùng chung ảnh đại diện; tên khách chỉ hiển thị sau khi mở link. Facebook dùng `og:url` của website làm đối tượng xem trước chung cho toàn bộ thiệp. Source không thêm canonical hay redirect trình duyệt; link gửi khách vẫn giữ mã `?i=`. Sau khi cập nhật metadata, cần kiểm tra lại việc mở link từ ứng dụng nhắn tin có giữ đúng mã khách.
 
 Sau khi sửa, commit/push và chờ workflow deploy thành công. Mở URL ảnh trên tên miền, ví dụ `https://bidtech.id.vn/wedding-share-20261212.png`, để xác nhận ảnh đã được xuất bản. Sau đó dán lại link vào tin nhắn mới. Tin nhắn cũ có thể giữ bản xem trước đã cache. Khi Facebook còn giữ ảnh cũ có thể dùng Sharing Debugger của Meta để yêu cầu đọc lại link; Zalo có thể cần thời gian cập nhật cache. Việc hiển thị còn phụ thuộc cài đặt/xử lý của ứng dụng; ảnh đại diện không phải chứng nhận bảo mật của tên miền.
 
@@ -150,3 +150,7 @@ Kiểm tra bằng `npm run test:sharing`, sau đó `npm run build`. Trong `dist/
 ### Kiểm tra ảnh xem trước trước khi deploy
 
 Ảnh gốc `wedding-share-20261212.png` đã được giữ lại; website dùng bản JPEG nhẹ `wedding-share-preview-v2.jpg`. Cấu hình `previewImageType` là `image/jpeg`. Plugin Vite kiểm tra kích thước thật, định dạng và dung lượng ảnh local: build sẽ báo lỗi nếu metadata sai kích thước/định dạng hoặc ảnh vượt 1 MB, để tránh trình đọc link phải tải ảnh gốc quá nặng. Sau khi đổi ảnh, đặt tên file mới và deploy lại để tránh cache ảnh cũ.
+
+### Bổ sung tương thích Facebook/Messenger
+
+Metadata đã có `og:url`, `og:image:url`, `image_src` và các thẻ image/name/description dự phòng, cùng `max-image-preview:large`. `sharing.facebookAppId` để trống theo mặc định; chỉ điền App ID Meta thật nếu đã tạo ứng dụng, không dùng ID mẫu. Không thể điều khiển cache/cài đặt hiển thị của Messenger từ code website, nên việc kiểm tra HTML thành công không đồng nghĩa Messenger chắc chắn hiện ảnh trong mọi cuộc trò chuyện.

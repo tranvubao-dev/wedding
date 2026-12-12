@@ -16,7 +16,10 @@ test('social metadata includes the couple and a public absolute image URL withou
     /property="og:image" content="https:\/\/bidtech\.id\.vn\/wedding-share-preview-v2\.jpg"/,
   );
   assert.match(metadata, /name="twitter:card" content="summary_large_image"/);
-  assert.doesNotMatch(metadata, /property="og:url"|rel="canonical"/);
+  assert.match(metadata, /property="og:url" content="https:\/\/bidtech\.id\.vn\/"/);
+  assert.doesNotMatch(metadata, /rel="canonical"|http-equiv="refresh"/);
+  assert.match(metadata, /rel="image_src"/);
+  assert.doesNotMatch(metadata, /property="fb:app_id"/);
 });
 
 test('metadata safely escapes editable titles and supports a repository subpath', () => {
@@ -55,4 +58,9 @@ test('build rejects incorrect dimensions before deploying a broken preview', () 
       ),
     /không đúng định dạng/,
   );
+});
+
+test('Meta app ID is included only when a real configured value is present', () => {
+  const metadata = renderShareMetadata({ ...WEDDING_CONFIG.sharing, facebookAppId: '1234567890' });
+  assert.match(metadata, /property="fb:app_id" content="1234567890"/);
 });
