@@ -134,3 +134,15 @@ Nút Gửi quà mừng nằm ở góc phải cuối Bức tường lời chúc; 
 Thông tin ngân hàng tùy chọn nằm tại `gifts.bride` và `gifts.groom` (`bankName`, `accountName`, `accountNumber`); trường trống sẽ không hiển thị. Lời cảm ơn và nhãn nằm tại `copy.gifts`. Đặt `gifts.enabled: false` để ẩn toàn bộ hộp quà. Khi chưa có ảnh hoặc ảnh lỗi, khung hiển thị Mã QR đang được cập nhật, không tạo QR giả. Ảnh QR chỉ được tải khi khách mở hộp quà.
 
 Hai QR hiện dùng `public/qr-nhu.svg` (cô dâu) và `public/qr-bao.svg` (chú rể), khai báo tại `images.qrBride` và `images.qrGroom`. Khi thay QR, cập nhật đúng tên file và giữ `demo: false` cho QR thật. Không cần giữ lại các file QR mẫu cũ.
+
+## Ảnh đại diện khi chia sẻ link Zalo/Facebook
+
+Cấu hình mới nằm trong `sharing` của `src/config.ts`: `previewTitle`, `previewDescription`, `previewImage`, `previewImageAlt`, `previewImageWidth`, `previewImageHeight`. `baseUrl` phải là tên miền HTTPS đã deploy. Vite chèn Open Graph và Twitter Card vào HTML lúc build, không chờ React chạy.
+
+Ảnh hiện tại là `public/wedding-share-20261212.png` (1200×630), kết hợp ảnh DSC03266 của hai bạn, logo NB và tên Vũ Bảo & Quỳnh Như. `previewPhoto` ghi lại URL ảnh gốc; đổi URL này không tự vẽ lại ảnh chia sẻ. Muốn thay ảnh/đổi tên trong ảnh, thay file PNG và cập nhật `previewImage` nếu đổi tên file. Nên giữ tên file ảnh mới mỗi lần thay để giảm cache ảnh cũ. Giữ `previewImageWidth`/`previewImageHeight` đúng kích thước thật.
+
+Mọi mã thiệp dùng chung ảnh đại diện; tên khách chỉ hiển thị sau khi mở link. Không đặt canonical hoặc `og:url` về trang chủ để tránh làm mất mã `?i=` ở một số ứng dụng.
+
+Sau khi sửa, commit/push và chờ workflow deploy thành công. Mở URL ảnh trên tên miền, ví dụ `https://bidtech.id.vn/wedding-share-20261212.png`, để xác nhận ảnh đã được xuất bản. Sau đó dán lại link vào tin nhắn mới. Tin nhắn cũ có thể giữ bản xem trước đã cache. Khi Facebook còn giữ ảnh cũ có thể dùng Sharing Debugger của Meta để yêu cầu đọc lại link; Zalo có thể cần thời gian cập nhật cache. Việc hiển thị còn phụ thuộc cài đặt/xử lý của ứng dụng; ảnh đại diện không phải chứng nhận bảo mật của tên miền.
+
+Kiểm tra bằng `npm run test:sharing`, sau đó `npm run build`. Trong `dist/index.html` phải có `og:image`, `og:title` và `og:description` ngay cả khi không chạy JavaScript.

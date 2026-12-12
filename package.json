@@ -11,7 +11,8 @@
     "lint": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:supabase": "node --test tests/wish-likes.test.mjs"
+    "test:supabase": "node --test tests/wish-likes.test.mjs",
+    "test:sharing": "node --import tsx --test tests/share-metadata.test.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

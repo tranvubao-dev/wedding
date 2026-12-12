@@ -8,6 +8,15 @@ export const WEDDING_CONFIG = {
   // ===== LIÊN KẾT GỬI KHÁCH =====
   sharing: {
     baseUrl: 'https://bidtech.id.vn/', // Địa chỉ đã deploy; không gửi link localhost
+    previewTitle: 'Thiệp cưới Vũ Bảo & Quỳnh Như — Trân trọng kính mời',
+    previewDescription:
+      'Vũ Bảo và Quỳnh Như trân trọng kính mời bạn chung vui ngày hạnh phúc. Mở thiệp để xem lịch lễ, album ảnh và gửi lời chúc đến hai đứa.',
+    previewImage: './wedding-share-20261212.png', // Ảnh xem trước Facebook/Zalo trong public/
+    previewImageAlt: 'Ảnh cưới Vũ Bảo và Quỳnh Như cùng lời mời chung vui ngày hạnh phúc',
+    previewImageWidth: 1200,
+    previewImageHeight: 630,
+    previewPhoto:
+      'https://res.cloudinary.com/dp2vpbmjg/image/upload/v1797048886/DSC03266_wxybor.png', // Ảnh gốc đã dùng tạo ảnh thiệp chia sẻ
   },
 
   // ===== QUÀ MỪNG =====
@@ -230,7 +239,7 @@ export const WEDDING_CONFIG = {
     },
     app: {
       brand: 'Wedding',
-      pageTitle: 'Wedding',
+      pageTitle: 'Thiệp cưới Vũ Bảo & Quỳnh Như',
       footerCopyright: '© 2026 Timeless Romance Wedding. Designed for Elegance.',
       privacy: 'Privacy Policy',
       contact: 'Contact Support',
