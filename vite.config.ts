@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig } from 'vite';
 import { WEDDING_CONFIG } from './src/config';
-import { renderShareMetadata } from './scripts/share-metadata';
+import { renderShareMetadata, validateShareImage } from './scripts/share-metadata';
 
 export default defineConfig(() => {
   return {
@@ -12,6 +12,9 @@ export default defineConfig(() => {
       tailwindcss(),
       {
         name: 'wedding-share-metadata',
+        configResolved(config) {
+          validateShareImage(WEDDING_CONFIG.sharing, config.publicDir);
+        },
         transformIndexHtml(html) {
           return html.replace(
             '<!-- WEDDING_SHARE_METADATA -->',

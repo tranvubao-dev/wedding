@@ -139,10 +139,14 @@ Hai QR hiện dùng `public/qr-nhu.svg` (cô dâu) và `public/qr-bao.svg` (chú
 
 Cấu hình mới nằm trong `sharing` của `src/config.ts`: `previewTitle`, `previewDescription`, `previewImage`, `previewImageAlt`, `previewImageWidth`, `previewImageHeight`. `baseUrl` phải là tên miền HTTPS đã deploy. Vite chèn Open Graph và Twitter Card vào HTML lúc build, không chờ React chạy.
 
-Ảnh hiện tại là `public/wedding-share-20261212.png` (1200×630), kết hợp ảnh DSC03266 của hai bạn, logo NB và tên Vũ Bảo & Quỳnh Như. `previewPhoto` ghi lại URL ảnh gốc; đổi URL này không tự vẽ lại ảnh chia sẻ. Muốn thay ảnh/đổi tên trong ảnh, thay file PNG và cập nhật `previewImage` nếu đổi tên file. Nên giữ tên file ảnh mới mỗi lần thay để giảm cache ảnh cũ. Giữ `previewImageWidth`/`previewImageHeight` đúng kích thước thật.
+Ảnh hiện tại là `public/wedding-share-preview-v2.jpg` (1200×630), kết hợp ảnh DSC03266 của hai bạn, logo NB và tên Vũ Bảo & Quỳnh Như. `previewPhoto` ghi lại URL ảnh gốc; đổi URL này không tự vẽ lại ảnh chia sẻ. Muốn thay ảnh/đổi tên trong ảnh, thay file ảnh và cập nhật `previewImage` nếu đổi tên file. Nên giữ tên file ảnh mới mỗi lần thay để giảm cache ảnh cũ. Giữ `previewImageWidth`/`previewImageHeight` đúng kích thước thật.
 
 Mọi mã thiệp dùng chung ảnh đại diện; tên khách chỉ hiển thị sau khi mở link. Không đặt canonical hoặc `og:url` về trang chủ để tránh làm mất mã `?i=` ở một số ứng dụng.
 
 Sau khi sửa, commit/push và chờ workflow deploy thành công. Mở URL ảnh trên tên miền, ví dụ `https://bidtech.id.vn/wedding-share-20261212.png`, để xác nhận ảnh đã được xuất bản. Sau đó dán lại link vào tin nhắn mới. Tin nhắn cũ có thể giữ bản xem trước đã cache. Khi Facebook còn giữ ảnh cũ có thể dùng Sharing Debugger của Meta để yêu cầu đọc lại link; Zalo có thể cần thời gian cập nhật cache. Việc hiển thị còn phụ thuộc cài đặt/xử lý của ứng dụng; ảnh đại diện không phải chứng nhận bảo mật của tên miền.
 
 Kiểm tra bằng `npm run test:sharing`, sau đó `npm run build`. Trong `dist/index.html` phải có `og:image`, `og:title` và `og:description` ngay cả khi không chạy JavaScript.
+
+### Kiểm tra ảnh xem trước trước khi deploy
+
+Ảnh gốc `wedding-share-20261212.png` đã được giữ lại; website dùng bản JPEG nhẹ `wedding-share-preview-v2.jpg`. Cấu hình `previewImageType` là `image/jpeg`. Plugin Vite kiểm tra kích thước thật, định dạng và dung lượng ảnh local: build sẽ báo lỗi nếu metadata sai kích thước/định dạng hoặc ảnh vượt 1 MB, để tránh trình đọc link phải tải ảnh gốc quá nặng. Sau khi đổi ảnh, đặt tên file mới và deploy lại để tránh cache ảnh cũ.

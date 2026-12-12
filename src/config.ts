@@ -11,7 +11,8 @@ export const WEDDING_CONFIG = {
     previewTitle: 'Thiệp cưới Vũ Bảo & Quỳnh Như — Trân trọng kính mời',
     previewDescription:
       'Vũ Bảo và Quỳnh Như trân trọng kính mời bạn chung vui ngày hạnh phúc. Mở thiệp để xem lịch lễ, album ảnh và gửi lời chúc đến hai đứa.',
-    previewImage: './wedding-share-20261212.png', // Ảnh xem trước Facebook/Zalo trong public/
+    previewImage: './wedding-share-preview-v2.jpg', // Ảnh xem trước Facebook/Zalo trong public/
+    previewImageType: 'image/jpeg',
     previewImageAlt: 'Ảnh cưới Vũ Bảo và Quỳnh Như cùng lời mời chung vui ngày hạnh phúc',
     previewImageWidth: 1200,
     previewImageHeight: 630,
