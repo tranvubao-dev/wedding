@@ -616,7 +616,7 @@ export const WEDDING_CONFIG = {
     albumImages: [
       {
         id: 'img2',
-        url: 'https://res.cloudinary.com/dp2vpbmjg/image/upload/v1796458849/02_cjig2q.jpg',
+        url: 'https://res.cloudinary.com/dp2vpbmjg/image/upload/v1797671554/DSC00179__3_wfs44g.jpg',
         width: 1716,
         height: 2560,
         caption: 'Một cái nắm tay bên hồ, mở đầu cho những ngày có nhau.',
