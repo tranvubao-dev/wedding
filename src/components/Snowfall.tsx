@@ -13,6 +13,8 @@ export default function Snowfall() {
   useEffect(() => {
     const container = containerRef.current;
     if (!enabled || reducedMotion || !container) return;
+    // This live collection follows the gift panel as it mounts and unmounts.
+    const qrFrames = document.getElementsByClassName('gift-qr-frame');
     let width = container.clientWidth;
     let height = container.clientHeight;
     let previousTime: number | null = null;
@@ -69,6 +71,7 @@ export default function Snowfall() {
         nextGust = elapsed + random(3, 7);
       }
       wind += (targetWind - wind) * (1 - Math.exp(-dt * 0.45));
+      const qrBounds = Array.from(qrFrames, (element) => element.getBoundingClientRect());
       for (const [index, p] of particles.entries()) {
         if (width <= 640 && index >= 14) continue;
         if (elapsed >= p.nextChange) {
@@ -91,9 +94,19 @@ export default function Snowfall() {
         }
         if (p.x < -p.size * 2) p.x = width + p.size;
         if (p.x > width + p.size * 2) p.x = -p.size;
-        const fade = Math.max(0, Math.min(1, (p.y + p.size) / 45, (height + p.size - p.y) / 60));
+        let fade = Math.min(1, (p.y + p.size) / 45, (height + p.size - p.y) / 60);
+        for (const qr of qrBounds) {
+          const gap = Math.max(
+            qr.left - (p.x + p.size),
+            p.x - qr.right,
+            qr.top - (p.y + p.size),
+            p.y - qr.bottom,
+          );
+          // Fade out before the frame, leaving room for rotation and the drop shadow.
+          fade = Math.min(fade, (gap - 16) / 16);
+        }
         p.node.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) rotate(${p.rotation}deg)`;
-        p.node.style.opacity = `${p.opacity * fade}`;
+        p.node.style.opacity = `${p.opacity * Math.max(0, fade)}`;
       }
       frame = requestAnimationFrame(tick);
     };
