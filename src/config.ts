@@ -4,6 +4,8 @@
  * @license SPDX-License-Identifier: Apache-2.0
  */
 
+const groomReceptionVenueName = 'Nhà Hàng Tiệc Cưới Hoàng Long Place';
+
 export const WEDDING_CONFIG = {
   // ===== LIÊN KẾT GỬI KHÁCH =====
   sharing: {
@@ -108,10 +110,9 @@ export const WEDDING_CONFIG = {
       receptionTime: '18:00',
       receptionDate: '06/01/2027',
       receptionDateIso: '2027-01-06',
-      receptionVenueName: 'Nhà Hàng Tiệc Cưới Hoàng Long 2',
+      receptionVenueName: groomReceptionVenueName,
       receptionAddress: 'Ngã ba cầu ông Đô, Quốc lộ 1A, Diêu Trì, Tuy Phước, Gia Lai',
-      receptionAddressMap:
-        'https://www.google.com/maps/place/Nh%C3%A0+H%C3%A0ng+Ti%E1%BB%87c+C%C6%B0%E1%BB%9Bi+Ho%C3%A0ng+Long+2/@13.8192307,109.1474105,319m/data=!3m1!1e3!4m14!1m7!3m6!1s0x316f1500234927ff:0xf4533b977938e720!2zTmjDoCBIb8OgbmcgVGnhu4djIEPGsOG7m2kgSG_DoG5nIExvbmcgUGFsYWNl!8m2!3d13.8187551!4d109.1468825!16s%2Fg%2F11x8ylnpmw!3m5!1s0x316f14f146c16449:0xcbedd71ff95cbf5b!8m2!3d13.819108!4d109.1471325!16s%2Fg%2F11b67npvsj?entry=ttu&g_ep=EgoyMDI2MTEwNC4wIKXMDSoASAFQAw%3D%3D',
+      receptionAddressMap: `https://www.google.com/maps/place/${encodeURIComponent(groomReceptionVenueName)}/@13.8187551,109.1468825,319m/data=!3m1!1e3!4m6!3m5!1s0x316f1500234927ff:0xf4533b977938e720!8m2!3d13.8187551!4d109.1468825!16s%2Fg%2F11x8ylnpmw`,
       receptionImagemap:
         'https://res.cloudinary.com/dp2vpbmjg/image/upload/v1793450637/Screenshot_2026-10-31_at_19.43.43_rvvpxb.png',
       programSections: ['day2', 'reception'],
@@ -184,12 +185,12 @@ export const WEDDING_CONFIG = {
         {
           time: '17:15',
           title: 'Đón khách chúc mừng',
-          location: 'Nhà Hàng Tiệc Cưới Hoàng Long 2',
+          location: groomReceptionVenueName,
         },
         {
           time: '18:00',
           title: 'Khai mạc & Nhập tiệc chính thức',
-          location: 'Nhà Hàng Tiệc Cưới Hoàng Long 2',
+          location: groomReceptionVenueName,
         },
       ],
     },
